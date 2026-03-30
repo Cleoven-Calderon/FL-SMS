@@ -1,0 +1,16 @@
+program_code,code,name,year_level,semester,units,description,is_elective
+BSCS,CS101,Introduction to Computing,1,1,3,Basic computer concepts and history,0
+BSCS,CS102,Programming Fundamentals,1,1,3,Introduction to programming using Python,0
+BSCS,CS103,Mathematics in Computing,1,2,3,Discrete mathematics for computing,0
+BSCS,CS201,Data Structures,2,1,3,Arrays linked lists stacks and queues,0
+BSCS,CS202,Database Management,2,2,3,SQL and database design,0
+BSCS,CS301,Algorithms,3,1,3,Algorithm design and analysis,0
+BSCS,CS401,Capstone Project,4,1,3,Final year project,0
+BSIS,IS101,Introduction to Information Systems,1,1,3,IS fundamentals,0
+BSIS,IS102,Database Management,1,2,3,Database for business,0
+BSIS,IS103,Systems Analysis,2,1,3,System analysis and design,0
+BSIT,IT101,Introduction to IT,1,1,3,IT fundamentals,0
+BSIT,IT102,Programming Logic,1,2,3,Logic and algorithm design,0
+BSIT,IT103,Networking Fundamentals,2,1,3,Basic networking concepts,0
+BSIT,IT104,System Administration,2,2,3,System administration basics,0
+BSIT,IT105,Cybersecurity,3,1,3,Introduction to cybersecurity,0

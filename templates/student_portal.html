@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - Student Management System</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .dashboard-container {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        .nav-header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: transform 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        @media (max-width: 768px) {
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Student Login Screen -->
+<div id="loginScreen" class="login-container">
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <i class="fas fa-user-graduate fa-4x" style="color: var(--primary);"></i>
+            <h2 class="mt-3">Student Portal</h2>
+            <p class="text-muted">Please enter your Student ID and Password</p>
+        </div>
+        
+        <!-- IMPORTANT: Use type="button" not "submit" -->
+        <div>
+            <div class="mb-3">
+                <label for="studentId" class="form-label">Student ID</label>
+                <input type="text" class="form-control" id="studentId" placeholder="Enter your Student ID">
+            </div>
+            <div class="mb-3">
+                <label for="studentPassword" class="form-label">Password</label>
+                <input type="password" class="form-control" id="studentPassword" placeholder="Enter your password">
+                <small class="text-muted">Default password: student123</small>
+            </div>
+            <button class="btn btn-primary w-100" id="loginButton">Login</button>
+            <div id="loginError" class="alert alert-danger mt-3 d-none"></div>
+        </div>
+        
+        <div class="text-center mt-3">
+            <a href="/" class="text-decoration-none">← Back to Admin Portal</a>
+        </div>
+    </div>
+</div>
+
+<!-- Student Dashboard -->
+<div id="dashboardContainer" class="dashboard-container">
+    <div class="nav-header d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-user-graduate fa-2x" style="color: var(--primary);"></i>
+            <span class="ms-2 fw-bold">Student Portal</span>
+        </div>
+        <div>
+            <span class="me-3" id="studentNameDisplay"></span>
+            <button class="btn btn-outline-danger btn-sm" id="studentLogoutBtn">Logout</button>
+        </div>
+    </div>
+    
+    <div class="container mt-4">
+        <!-- Student Info Card -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <h3 id="studentFullName"></h3>
+                                <p class="text-muted mb-1"><i class="fas fa-id-card"></i> ID: <span id="studentID"></span></p>
+                                <p class="text-muted mb-1"><i class="fas fa-envelope"></i> Email: <span id="studentEmail"></span></p>
+                                <p class="text-muted mb-1"><i class="fas fa-graduation-cap"></i> Program: <span id="studentProgram"></span></p>
+                                <p class="text-muted"><i class="fas fa-calendar-alt"></i> Year Level: <span id="studentYear"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-book fa-3x text-primary mb-2"></i>
+                    <h3 id="totalSubjects">0</h3>
+                    <p class="text-muted">Enrolled Subjects</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-chart-line fa-3x text-success mb-2"></i>
+                    <h3 id="totalUnits">0</h3>
+                    <p class="text-muted">Total Units</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Enrolled Subjects Table -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-list"></i> My Enrolled Subjects</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Code</th>
+                                <th>Subject Name</th>
+                                <th>Year</th>
+                                <th>Semester</th>
+                                <th>Units</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectsTableBody">
+                            <tr><td colspan="6" class="text-center">Loading...<\/td><\/tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Student Portal JavaScript
+const StudentAPI = {
+    async request(endpoint, options = {}) {
+        const response = await fetch(endpoint, {
+            ...options,
+            headers: { 'Content-Type': 'application/json', ...options.headers }
+        });
+        if (response.status === 401) {
+            showLogin();
+            throw new Error('Unauthorized');
+        }
+        return response;
+    },
+    
+    async login(studentId, password) {
+        const response = await this.request('/api/student/login', {
+            method: 'POST',
+            body: JSON.stringify({ student_id: studentId, password })
+        });
+        return response.json();
+    },
+    
+    async logout() {
+        const response = await this.request('/api/student/logout', { method: 'POST' });
+        return response.json();
+    },
+    
+    async getDashboard() {
+        const response = await this.request('/api/student/dashboard');
+        return response.json();
+    }
+};
+
+// Show student dashboard
+function showDashboard() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboardContainer').style.display = 'block';
+}
+
+function showLogin() {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('dashboardContainer').style.display = 'none';
+    document.getElementById('studentId').value = '';
+    document.getElementById('studentPassword').value = '';
+}
+
+// Load student dashboard data
+async function loadStudentDashboard() {
+    try {
+        const data = await StudentAPI.getDashboard();
+        
+        // Update student info
+        document.getElementById('studentFullName').textContent = data.student.name || 'N/A';
+        document.getElementById('studentID').textContent = data.student.id || 'N/A';
+        document.getElementById('studentEmail').textContent = data.student.email || 'Not provided';
+        document.getElementById('studentProgram').textContent = `${data.student.program_code || ''} - ${data.student.program_name || 'No Program'}`;
+        document.getElementById('studentYear').textContent = data.student.year_level || 'Not assigned';
+        document.getElementById('studentNameDisplay').textContent = data.student.name || 'Student';
+        
+        // Update statistics
+        document.getElementById('totalSubjects').textContent = data.total_subjects || 0;
+        document.getElementById('totalUnits').textContent = data.total_units || 0;
+        
+        // Display subjects table
+        const tbody = document.getElementById('subjectsTableBody');
+        
+        if (!data.enrolled_subjects || data.enrolled_subjects.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">You are not enrolled in any subjects yet.<\/td><\/tr>';
+            return;
+        }
+        
+        tbody.innerHTML = data.enrolled_subjects.map(s => {
+            return `
+                <tr>
+                    <td><strong>${escapeHtml(s.code || 'N/A')}</strong></td>
+                    <td>${escapeHtml(s.subject_name || 'N/A')}</td>
+                    <td>${s.year_level ? s.year_level + getOrdinal(s.year_level) + ' Year' : 'N/A'}</td>
+                    <td>${s.semester === 1 ? '1st Sem' : s.semester === 2 ? '2nd Sem' : 'N/A'}</td>
+                    <td>${s.units || 0}</td>
+                    <td><span class="badge bg-${s.status === 'Enrolled' ? 'success' : 'secondary'}">${s.status || 'N/A'}</span></td>
+                </tr>
+            `;
+        }).join('');
+        
+    } catch (error) {
+        console.error('Error loading dashboard:', error);
+        document.getElementById('subjectsTableBody').innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error loading your enrolled subjects<\/td><\/tr>';
+    }
+}
+
+// Helper functions
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function getOrdinal(n) {
+    const s = ['th', 'st', 'nd', 'rd'];
+    const v = n % 100;
+    return s[(v - 20) % 10] || s[v] || s[0];
+}
+
+// Event listeners - using button click instead of form submit
+document.getElementById('loginButton')?.addEventListener('click', async () => {
+    const studentId = document.getElementById('studentId').value;
+    const password = document.getElementById('studentPassword').value;
+    
+    if (!studentId || !password) {
+        const errorDiv = document.getElementById('loginError');
+        errorDiv.textContent = 'Please enter both Student ID and Password';
+        errorDiv.classList.remove('d-none');
+        setTimeout(() => errorDiv.classList.add('d-none'), 3000);
+        return;
+    }
+    
+    try {
+        const result = await StudentAPI.login(studentId, password);
+        if (result.success) {
+            showDashboard();
+            loadStudentDashboard();
+        } else {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = result.message;
+            errorDiv.classList.remove('d-none');
+            setTimeout(() => errorDiv.classList.add('d-none'), 3000);
+        }
+    } catch (error) {
+        const errorDiv = document.getElementById('loginError');
+        errorDiv.textContent = 'Login failed. Please try again.';
+        errorDiv.classList.remove('d-none');
+        setTimeout(() => errorDiv.classList.add('d-none'), 3000);
+    }
+});
+
+document.getElementById('studentLogoutBtn')?.addEventListener('click', async () => {
+    await StudentAPI.logout();
+    showLogin();
+});
+
+// Check auth on load
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const response = await fetch('/api/student/check');
+        const data = await response.json();
+        if (data.authenticated) {
+            showDashboard();
+            loadStudentDashboard();
+        }
+    } catch (error) {
+        console.error('Auth check failed:', error);
+    }
+});
+</script>
+</body>
+</html>

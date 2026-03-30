@@ -1,0 +1,5 @@
+program_code,code,name,units,year_level,semester,description
+CCS,BSIS,Bachelor of Science in Information Systems,0,0,0,Focus on business processes and IT solutions
+CCS,BSIT,Bachelor of Science in Information Technology,0,0,0,Focus on networking and web development
+CCS,BSCS,Bachelor of Science in Computer Science,0,0,0,Focus on programming and algorithms
+COE,BSECE,Bachelor of Science in Electronics Engineering,0,0,0,Focus on electronics and communications

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Student Login</title>
+</head>
+<body>
+    <h2>Test Student Login</h2>
+    <form id="loginForm">
+        Student ID: <input type="text" id="studentId" value="2024-001"><br><br>
+        Password: <input type="password" id="password" value="student123"><br><br>
+        <button type="submit">Login</button>
+    </form>
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('loginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const studentId = document.getElementById('studentId').value;
+            const password = document.getElementById('password').value;
+            
+            const response = await fetch('/api/student/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({student_id: studentId, password: password})
+            });
+            
+            const result = await response.json();
+            document.getElementById('result').innerHTML = '<pre>' + JSON.stringify(result, null, 2) + '</pre>';
+        };
+    </script>
+</body>
+</html>

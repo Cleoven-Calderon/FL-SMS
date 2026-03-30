@@ -1,0 +1,11 @@
+id,name,email,phone,program_code,year_level,address
+2024-001,Juan Dela Cruz,juan@example.com,09123456789,BSCS,1st Year,Manila
+2024-002,Maria Santos,maria@example.com,09987654321,BSCS,1st Year,Quezon City
+2024-003,John Smith,john@example.com,09234567890,BSIS,2nd Year,Makati
+2024-004,Anna Reyes,anna@example.com,09345678901,BSIS,2nd Year,Taguig
+2024-005,Peter Parker,peter@example.com,09456789012,BSIT,3rd Year,Pasig
+2024-006,Mary Jane,mary@example.com,09567890123,BSIT,3rd Year,Marikina
+2024-007,Bruce Wayne,bruce@example.com,09678901234,BSCS,4th Year,Caloocan
+2024-008,Clark Kent,clark@example.com,09789012345,BSCS,4th Year,Malabon
+2024-009,Diana Prince,diana@example.com,09890123456,BSIS,3rd Year,Mandaluyong
+2024-010,Barry Allen,barry@example.com,09901234567,BSIT,1st Year,Navotas

@@ -1,0 +1,12 @@
+student_id,program_code,year_level,subject_code,notes
+2024-001,BSCS,1,CS101,Enroll in specific subject
+2024-001,BSCS,1,CS102,Enroll in specific subject
+2024-002,BSCS,1,,Enroll all 1st year BSCS subjects
+2024-003,BSIS,2,,Enroll all 2nd year BSIS subjects
+2024-004,BSIS,2,IS104,Enroll irregular student in higher subject
+2024-005,BSIT,3,,Enroll all 3rd year BSIT subjects
+2024-006,BSIT,3,IT105,Enroll in specific subject
+2024-007,BSCS,4,,Enroll all 4th year BSCS subjects
+2024-008,BSCS,4,CS402,Enroll elective subject
+2024-009,BSIS,3,,Enroll all 3rd year BSIS subjects
+2024-010,BSIT,1,,Enroll all 1st year BSIT subjects
