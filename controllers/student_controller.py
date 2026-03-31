@@ -60,11 +60,14 @@ def create_new_student():
         if existing:
             return jsonify({'error': 'Student ID already exists'}), 409
         
+        # Set default password if not provided
+        password = data.get('password', 'student123')
+        
         conn.execute("""
-            INSERT INTO students (id, name, email, phone, address, program_id, year_level)
-            VALUES (?,?,?,?,?,?,?)
+            INSERT INTO students (id, name, email, phone, address, program_id, year_level, password)
+            VALUES (?,?,?,?,?,?,?,?)
         """, (data['id'], data['name'], data.get('email', ''), data.get('phone', ''),
-              data.get('address', ''), data.get('program_id'), data.get('year_level', '1st Year')))
+              data.get('address', ''), data.get('program_id'), data.get('year_level', '1st Year'), password))
         conn.commit()
     
     return jsonify({'success': True, 'message': 'Student created successfully'}), 201
@@ -81,12 +84,23 @@ def update_existing_student(student_id):
         if not existing:
             return jsonify({'error': 'Student not found'}), 404
         
-        conn.execute("""
-            UPDATE students 
-            SET name=?, email=?, phone=?, address=?, program_id=?, year_level=?, updated_at=CURRENT_TIMESTAMP
-            WHERE id=?
-        """, (data.get('name'), data.get('email', ''), data.get('phone', ''),
-              data.get('address', ''), data.get('program_id'), data.get('year_level', '1st Year'), student_id))
+        # Update student (password optional)
+        password = data.get('password')
+        if password:
+            conn.execute("""
+                UPDATE students 
+                SET name=?, email=?, phone=?, address=?, program_id=?, year_level=?, password=?, updated_at=CURRENT_TIMESTAMP
+                WHERE id=?
+            """, (data.get('name'), data.get('email', ''), data.get('phone', ''),
+                  data.get('address', ''), data.get('program_id'), data.get('year_level', '1st Year'), password, student_id))
+        else:
+            conn.execute("""
+                UPDATE students 
+                SET name=?, email=?, phone=?, address=?, program_id=?, year_level=?, updated_at=CURRENT_TIMESTAMP
+                WHERE id=?
+            """, (data.get('name'), data.get('email', ''), data.get('phone', ''),
+                  data.get('address', ''), data.get('program_id'), data.get('year_level', '1st Year'), student_id))
+        
         conn.commit()
     
     return jsonify({'success': True, 'message': 'Student updated successfully'})

@@ -527,33 +527,33 @@ function loadYears() {
     ];
     
     let html = `
-        <!-- Management Header -->
-        <div class="card mb-4">
-            <div class="card-header bg-primary text-white">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0">
-                        <i class="fas fa-graduation-cap"></i> 
-                        ${escapeHtml(currentProgram.code)} - ${escapeHtml(currentProgram.name)}
-                    </h4>
-                    <div>
-                        <button class="btn btn-success btn-sm me-2" onclick="showImportModal('subjects')">
-                            <i class="fas fa-file-import"></i> Import Subjects
-                        </button>
-                        <button class="btn btn-light btn-sm" onclick="openSubjectModal()">
-                            <i class="fas fa-plus"></i> Add Subject
-                        </button>
-                        <button class="btn btn-outline-light btn-sm" onclick="navigateTo('programs')">
-                            <i class="fas fa-arrow-left"></i> Back to Programs
-                        </button>
-                    </div>
+    <!-- Management Header -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-graduation-cap"></i> 
+                    ${escapeHtml(currentProgram.code)} - ${escapeHtml(currentProgram.name)}
+                </h4>
+                <div>
+                    <button class="btn btn-success btn-sm me-2" onclick="showImportModal('subjects')">
+                        <i class="fas fa-file-import"></i> Import Subjects
+                    </button>
+                    <button class="btn btn-light btn-sm me-2" onclick="openSubjectModal()">
+                        <i class="fas fa-plus"></i> Add Subject
+                    </button>
+                    <button class="btn btn-outline-light btn-sm" onclick="navigateTo('programs')">
+                        <i class="fas fa-arrow-left"></i> Back to Programs
+                    </button>
                 </div>
             </div>
-            <div class="card-body">
-                <p class="text-muted mb-0">Manage curriculum by year level. Click on a year to view and manage subjects.</p>
-            </div>
         </div>
-        <div class="row">
-    `;
+        <div class="card-body">
+            <p class="text-muted mb-0">Select a year level to view and manage subjects.</p>
+        </div>
+    </div>
+    <div class="row">
+`;
     
     years.forEach(year => {
         html += `
@@ -576,12 +576,18 @@ function loadYears() {
 
 // Load Subjects View
 // Load Subjects View with Subject Management
+// Load Subjects View with Subject Management
 async function loadSubjects() {
     const contentArea = document.getElementById('contentArea');
     contentArea.innerHTML = '<div class="text-center mt-5"><div class="spinner-border text-primary"></div><p class="mt-2">Loading subjects...</p></div>';
     
     try {
-        const subjects = await API.getSubjectsByProgramAndYear(currentProgram.id, currentYear);
+        // Fetch subjects for this program and year
+        const response = await fetch(`/api/subjects?program_id=${currentProgram.id}&year_level=${currentYear}`);
+        const subjects = await response.json();
+        
+        console.log('Loaded subjects:', subjects); // Debug - check what's returned
+        
         const yearNames = {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'};
         
         let html = `
@@ -597,7 +603,7 @@ async function loadSubjects() {
                             <button class="btn btn-success btn-sm me-2" onclick="showImportModal('subjects')">
                                 <i class="fas fa-file-import"></i> Import Subjects
                             </button>
-                            <button class="btn btn-light btn-sm" onclick="openSubjectModal()">
+                            <button class="btn btn-light btn-sm me-2" onclick="openSubjectModal()">
                                 <i class="fas fa-plus"></i> Add Subject
                             </button>
                             <button class="btn btn-outline-light btn-sm" onclick="navigateTo('years', '${currentProgram.id}', '${currentProgram.code}', '${currentProgram.name}')">
@@ -609,11 +615,15 @@ async function loadSubjects() {
             </div>
         `;
         
-        if (subjects.length === 0) {
+        if (!subjects || subjects.length === 0) {
             html += `
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle me-2"></i>
-                    No subjects found for ${yearNames[currentYear]} Year. Click "Add Subject" to create one or "Import Subjects" to bulk import.
+                <div class="card">
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No subjects found for ${yearNames[currentYear]} Year. Click "Add Subject" to create one.
+                        </div>
+                    </div>
                 </div>
             `;
             contentArea.innerHTML = html;
@@ -633,14 +643,13 @@ async function loadSubjects() {
                                     <th>Semester</th>
                                     <th>Type</th>
                                     <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                                 </thead>
+                                <tbody>
         `;
         
         subjects.forEach(subject => {
             html += `
-                <tr>
+                 <tr>
                     <td><strong>${escapeHtml(subject.code)}</strong></td>
                     <td>${escapeHtml(subject.name)}</td>
                     <td>${subject.units}</td>
@@ -659,16 +668,17 @@ async function loadSubjects() {
         });
         
         html += `
-                            </tbody>
-                        </table>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-            </div>
-        `;
+            `;
         
         contentArea.innerHTML = html;
         
     } catch (error) {
+        console.error('Error loading subjects:', error);
         contentArea.innerHTML = '<div class="alert alert-danger">Error loading subjects</div>';
     }
 }
@@ -1200,27 +1210,29 @@ async function loadStudents() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    ${filteredStudents.map(s => `
-                                        <tr>
-                                            <td><strong>${escapeHtml(s.id)}</strong></td>
-                                            <td>${escapeHtml(s.name)}</td>
-                                            <td>${escapeHtml(s.email || '-')}</td>
-                                            <td>${escapeHtml(s.phone || '-')}</td>
-                                            <td><span class="badge bg-primary">${escapeHtml(s.program_code || 'No Program')}</span></td>
-                                            <td><span class="badge bg-secondary">${escapeHtml(s.year_level || '-')}</span></td>
-                                            <td>
-                                                <button class="btn btn-sm btn-outline-primary me-1" onclick="editStudent('${s.id}')">
-                                                    <i class="fas fa-edit"></i>
-                                                </button>
-                                                <button class="btn btn-sm btn-outline-danger me-1" onclick="deleteStudent('${s.id}')">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                                <button class="btn btn-sm btn-outline-info" onclick="viewStudentEnrollments('${s.id}')">
-                                                    <i class="fas fa-book"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    `).join('')}
+                                    ${
+                                        filteredStudents.map(s => `
+                                            <tr>
+                                                <td><strong>${escapeHtml(s.id)}</strong></td>
+                                                <td>${escapeHtml(s.name)}</td>
+                                                <td>${escapeHtml(s.email || '-')}</td>
+                                                <td>${escapeHtml(s.phone || '-')}</td>
+                                                <td><span class="badge bg-primary">${escapeHtml(s.program_code || 'No Program')}</span></td>
+                                                <td><span class="badge bg-secondary">${escapeHtml(s.year_level || '-')}</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1" onclick="editStudent('${s.id}')">
+                                                        <i class="fas fa-edit"></i> Edit
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-danger me-1" onclick="deleteStudent('${s.id}')">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="viewStudentEnrollments('${s.id}')">
+                                                        <i class="fas fa-book"></i> Enrollments
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')
+                                    }
                                 </tbody>
                             </table>
                         </div>
@@ -2765,4 +2777,419 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+
+// Open Student Modal for Add/Edit
+async function openStudentModal(student = null) {
+    // Load programs for dropdown
+    const programs = await API.getPrograms();
+    const programSelect = document.getElementById('studentProgramId');
+    
+    if (programSelect) {
+        programSelect.innerHTML = '<option value="">Select Program</option>' + 
+            programs.map(p => `<option value="${p.id}">${p.code} - ${p.name}</option>`).join('');
+    }
+    
+    const modalTitle = document.getElementById('studentModalTitle');
+    const studentIdInput = document.getElementById('studentId');
+    const studentNameInput = document.getElementById('studentName');
+    const studentEmailInput = document.getElementById('studentEmail');
+    const studentPhoneInput = document.getElementById('studentPhone');
+    const studentYearInput = document.getElementById('studentYearLevel');
+    const studentAddressInput = document.getElementById('studentAddress');
+    const studentPasswordInput = document.getElementById('studentPassword');
+    const studentEditId = document.getElementById('studentEditId');
+    
+    if (student) {
+        // Edit mode
+        modalTitle.textContent = 'Edit Student';
+        studentIdInput.value = student.id;
+        studentIdInput.disabled = true;  // ID cannot be changed
+        studentNameInput.value = student.name;
+        studentEmailInput.value = student.email || '';
+        studentPhoneInput.value = student.phone || '';
+        studentYearInput.value = student.year_level || '1st Year';
+        studentAddressInput.value = student.address || '';
+        studentPasswordInput.value = student.password || 'student123';
+        studentEditId.value = student.id;
+    } else {
+        // Add mode
+        modalTitle.textContent = 'Add Student';
+        document.getElementById('studentForm').reset();
+        studentIdInput.disabled = false;
+        studentPasswordInput.value = 'student123';
+        studentEditId.value = '';
+    }
+    
+    const modal = new bootstrap.Modal(document.getElementById('studentModal'));
+    modal.show();
+}
+
+// Save Student (Add or Edit)
+async function saveStudent() {
+    const studentId = document.getElementById('studentId').value;
+    const name = document.getElementById('studentName').value;
+    const email = document.getElementById('studentEmail').value;
+    const phone = document.getElementById('studentPhone').value;
+    const programId = document.getElementById('studentProgramId').value;
+    const yearLevel = document.getElementById('studentYearLevel').value;
+    const address = document.getElementById('studentAddress').value;
+    const password = document.getElementById('studentPassword').value;
+    const editId = document.getElementById('studentEditId').value;
+    
+    if (!studentId || !name) {
+        alert('Student ID and Name are required!');
+        return;
+    }
+    
+    const data = {
+        id: studentId,
+        name: name,
+        email: email,
+        phone: phone,
+        program_id: programId || null,
+        year_level: yearLevel,
+        address: address,
+        password: password
+    };
+    
+    try {
+        let url = '/api/students';
+        let method = 'POST';
+        
+        if (editId) {
+            // Update existing student
+            url = `/api/students/${editId}`;
+            method = 'PUT';
+        }
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('studentModal')).hide();
+            loadStudents(); // Refresh the student list
+            loadDashboard(); // Update dashboard stats
+            alert(editId ? 'Student updated successfully!' : 'Student added successfully!');
+        } else {
+            alert(result.error || 'Error saving student');
+        }
+    } catch (error) {
+        console.error('Error saving student:', error);
+        alert('Error saving student');
+    }
+}
+
+// Edit Student
+async function editStudent(studentId) {
+    try {
+        const response = await fetch(`/api/students/${studentId}`);
+        const student = await response.json();
+        if (student && !student.error) {
+            openStudentModal(student);
+        } else {
+            alert('Student not found');
+        }
+    } catch (error) {
+        console.error('Error loading student:', error);
+        alert('Error loading student data');
+    }
+}
+
+// Delete Student
+async function deleteStudent(studentId) {
+    if (!confirm(`Are you sure you want to delete student ${studentId}? This will also delete all enrollments.`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/students/${studentId}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            loadStudents(); // Refresh the student list
+            loadDashboard(); // Update dashboard stats
+            alert('Student deleted successfully!');
+        } else {
+            alert(result.error || 'Error deleting student');
+        }
+    } catch (error) {
+        console.error('Error deleting student:', error);
+        alert('Error deleting student');
+    }
+}
+
+// View Student Enrollments
+async function viewStudentEnrollments(studentId) {
+    try {
+        const response = await fetch(`/api/enrollments/student/${studentId}`);
+        const enrollments = await response.json();
+        
+        if (!enrollments || enrollments.length === 0) {
+            alert('No enrollments found for this student.');
+            return;
+        }
+        
+        // Create a simple modal to show enrollments
+        let modalHtml = `
+            <div class="modal fade" id="enrollmentsModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">Student Enrollments</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Code</th>
+                                            <th>Subject Name</th>
+                                            <th>Year</th>
+                                            <th>Semester</th>
+                                            <th>Units</th>
+                                            <th>Status</th>
+                                            <th>Grade</th>
+                                        </thead>
+                                        <tbody>
+                                            ${enrollments.map(e => `
+                                                <tr>
+                                                    <td><strong>${escapeHtml(e.code)}</strong></td>
+                                                    <td>${escapeHtml(e.subject_name)}</td>
+                                                    <td>${e.year_level}${getOrdinal(e.year_level)} Year</td>
+                                                    <td>${e.semester === 1 ? '1st Sem' : '2nd Sem'}</td>
+                                                    <td>${e.units}</td>
+                                                    <td><span class="badge bg-success">${e.status}</span></td>
+                                                    <td>${e.grade || 'No Grade'}</td>
+                                                 </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Remove existing modal if any
+        const existingModal = document.getElementById('enrollmentsModal');
+        if (existingModal) existingModal.remove();
+        
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        const modal = new bootstrap.Modal(document.getElementById('enrollmentsModal'));
+        modal.show();
+        
+    } catch (error) {
+        console.error('Error loading enrollments:', error);
+        alert('Error loading enrollments');
+    }
+}
+
+// Helper function for ordinal numbers
+function getOrdinal(n) {
+    const s = ['th', 'st', 'nd', 'rd'];
+    const v = n % 100;
+    return s[(v - 20) % 10] || s[v] || s[0];
+}
+
+// Open Subject Modal for Add/Edit
+async function openSubjectModal(subject = null) {
+    // Load programs for dropdown
+    const programs = await API.getPrograms();
+    const programSelect = document.getElementById('subjectProgramSelect');
+    
+    if (programSelect) {
+        programSelect.innerHTML = '<option value="">Select Program</option>' + 
+            programs.map(p => `<option value="${p.id}">${p.code} - ${p.name}</option>`).join('');
+        
+        // If we're in a specific program context, pre-select it
+        if (currentProgram && currentProgram.id) {
+            programSelect.value = currentProgram.id;
+        }
+    }
+    
+    const modalTitle = document.getElementById('subjectModalTitle');
+    const subjectCode = document.getElementById('subjectCode');
+    const subjectName = document.getElementById('subjectName');
+    const subjectDescription = document.getElementById('subjectDescription');
+    const subjectYearLevel = document.getElementById('subjectYearLevel');
+    const subjectSemester = document.getElementById('subjectSemester');
+    const subjectUnits = document.getElementById('subjectUnits');
+    const subjectIsElective = document.getElementById('subjectIsElective');
+    const subjectEditId = document.getElementById('subjectEditId');
+    
+    if (subject) {
+        // Edit mode
+        modalTitle.textContent = 'Edit Subject';
+        subjectCode.value = subject.code;
+        subjectName.value = subject.name;
+        subjectDescription.value = subject.description || '';
+        subjectYearLevel.value = subject.year_level;
+        subjectSemester.value = subject.semester;
+        subjectUnits.value = subject.units;
+        subjectIsElective.value = subject.is_elective;
+        subjectEditId.value = subject.id;
+        
+        // Disable program selection in edit mode (can't change program)
+        programSelect.disabled = true;
+    } else {
+        // Add mode
+        modalTitle.textContent = 'Add Subject';
+        document.getElementById('subjectForm').reset();
+        subjectYearLevel.value = currentYear || 1;
+        subjectUnits.value = 3;
+        subjectIsElective.value = '0';
+        subjectEditId.value = '';
+        programSelect.disabled = false;
+    }
+    
+    const modal = new bootstrap.Modal(document.getElementById('subjectModal'));
+    modal.show();
+}
+
+// Save Subject (Add or Edit)
+// Save Subject (Add or Edit)
+// Save Subject (Add or Edit)
+async function saveSubject() {
+    const programId = document.getElementById('subjectProgramSelect').value;
+    const code = document.getElementById('subjectCode').value;
+    const name = document.getElementById('subjectName').value;
+    const description = document.getElementById('subjectDescription').value;
+    const yearLevel = parseInt(document.getElementById('subjectYearLevel').value);
+    const semester = parseInt(document.getElementById('subjectSemester').value);
+    const units = parseInt(document.getElementById('subjectUnits').value);
+    const isElective = parseInt(document.getElementById('subjectIsElective').value);
+    const editId = document.getElementById('subjectEditId').value;
+    
+    if (!programId) {
+        alert('Please select a program');
+        return;
+    }
+    
+    if (!code || !code.trim()) {
+        alert('Subject Code is required');
+        return;
+    }
+    
+    if (!name || !name.trim()) {
+        alert('Subject Name is required');
+        return;
+    }
+    
+    const data = {
+        program_id: programId,
+        code: code.trim().toUpperCase(),
+        name: name.trim(),
+        description: description || '',
+        year_level: yearLevel,
+        semester: semester,
+        units: units,
+        is_elective: isElective
+    };
+    
+    try {
+        let url = '/api/subjects';
+        let method = 'POST';
+        
+        if (editId) {
+            url = `/api/subjects/${editId}`;
+            method = 'PUT';
+        }
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('subjectModal'));
+            modal.hide();
+            
+            // IMPORTANT: Set the current year to the year we just added/edited
+            if (!currentYear && yearLevel) {
+                currentYear = yearLevel;
+            }
+            
+            // Refresh the subjects view
+            if (currentProgram && currentYear) {
+                await loadSubjects();
+            } else if (currentProgram) {
+                await loadYears();
+            } else {
+                await loadPrograms();
+            }
+            
+            alert(editId ? 'Subject updated successfully!' : 'Subject added successfully!');
+        } else {
+            alert(result.error || 'Error saving subject');
+        }
+    } catch (error) {
+        console.error('Error saving subject:', error);
+        alert('Error saving subject: ' + error.message);
+    }
+}
+
+// Edit Subject
+async function editSubject(subjectId) {
+    try {
+        const response = await fetch(`/api/subjects/${subjectId}`);
+        const subject = await response.json();
+        if (subject && !subject.error) {
+            openSubjectModal(subject);
+        } else {
+            alert('Subject not found');
+        }
+    } catch (error) {
+        console.error('Error loading subject:', error);
+        alert('Error loading subject data');
+    }
+}
+
+// Delete Subject
+async function deleteSubject(subjectId) {
+    if (!confirm('Are you sure you want to delete this subject? This will also delete all enrollments for this subject.')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/subjects/${subjectId}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            // Refresh the current view
+            if (currentProgram && currentYear) {
+                loadSubjects();
+            } else if (currentProgram) {
+                loadYears();
+            }
+            alert('Subject deleted successfully!');
+        } else {
+            alert(result.error || 'Error deleting subject');
+        }
+    } catch (error) {
+        console.error('Error deleting subject:', error);
+        alert('Error deleting subject');
+    }
 }
